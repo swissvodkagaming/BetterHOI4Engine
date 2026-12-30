@@ -1,0 +1,105 @@
+// Build-specific performance changes. Only replacement bytes are stored.
+// Positions are decimal file offsets. All unchanged bytes come from the local Steam file.
+internal static class Data {
+    internal const string Original = "d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe";
+    internal const string Result = "e0d756003571bf51474f2e3edf47ec14c1c47b86160f0fd15ef70acc61968301";
+    internal const int Length = 56600184;
+    internal static void Apply(byte[] data) {
+        // Header count
+        Set(data, 334, "07");
+        // Uninitialized memory
+        Set(data, 366, "80");
+        // Image size
+        Set(data, 410, "0b04");
+        // Zero-filled, non-executable lookup hints
+        Set(data, 832, "2e6c63696478");
+        Set(data, 842, "80");
+        Set(data, 845, "508b03");
+        Set(data, 868, "80");
+        Set(data, 871, "c0");
+        // Check four IDs per iteration when removing entries
+        Set(data, 13997526, "8f");
+        Set(data, 13997531, "8b97d400");
+        Set(data, 13997537, "31c0c4e1f96ec3c4e27d59c0");
+        Set(data, 13997550, "8d40044139d07712c4e27d290cc1c4e27d17c975054489c0ebe539d0731648391cc17404ffc0ebd7ffca4c8b04d14c89");
+        Set(data, 13997598, "04c1ebcbc5f877");
+        // Start a fresh fleet scan for this update
+        Set(data, 15834685, "4d");
+        Set(data, 15834687, "64");
+        Set(data, 15834690, "4d39e50f84b9000000488d1daea5990231f64d8b75");
+        Set(data, 15834712, "4c89f24c89f9418b473489442420e875f6ffff84c075244c89f1e8c984ebff31f6");
+        Set(data, 15834746, "7a9090");
+        // Reuse completed adjacent visits only with a stable queue
+        Set(data, 15834780, "da4c39f674534c89f1e8d6fcebff488b388b700c85f67ec3488b178b420c25ffff1f");
+        Set(data, 15834815, "8b0483413b47347d0e498b4f28488b0cc148394a08740b4d89f04c89f9e8ef9300004883c708ffce75cb8b442420413b");
+        Set(data, 15834863, "4734490f44f64983c5084d39e50f8552ffff");
+        Set(data, 15834882, "9090");
+        // Verify ship references and remember current positions
+        Set(data, 15872783, "48");
+        Set(data, 15872785, "4d2848");
+        Set(data, 15872789, "134c8d0de3109902ffc8448b44c1");
+        Set(data, 15872804, "4181e0ffff1f0043890481");
+        Set(data, 15872816, "3914c1740685c075e4eb10e9eb0000009090909090909090909090");
+        // Check four IDs per iteration on membership tests
+        Set(data, 16184960, "8bd98b4b2c85c97e33");
+        Set(data, 16184971, "4320c4e27d5944243883e9047c12c4e27d290cc8c4e27d17c974eec5f877eb3ec5f87783c1047409483954c8f8742fe2");
+        Set(data, 16185019, "f7");
+        Set(data, 16185022, "ca48");
+        Set(data, 16185025, "d3");
+    }
+    static void Set(byte[] target, int pos, string hex) {
+        for (int i=0; i<hex.Length; i+=2)
+            target[pos++] = System.Convert.ToByte(hex.Substring(i,2),16);
+    }
+    internal const string Defines = @"-- BetterHOI4Engine | Optional single-player AI and map scheduling
+
+NDefines.NAI.AI_UPDATE_ROLES_FREQUENCY_HOURS = 89
+NDefines.NAI.AIFC_UPDATE_FREQUENCY_DAYS = 9
+NDefines.NAI.AIFC_PATH_MAX_COST = 5.0
+NDefines.NAI.AIFC_UNIT_NUDGE_FREQUENCY_DAYS = 23
+NDefines.NAI.HOURS_BETWEEN_ENCIRCLEMENT_DISCOVERY = 109
+NDefines.NAI.UPDATE_SUPPLY_MOTORIZATION_FREQUENCY_HOURS = 83
+NDefines.NAI.UPDATE_SUPPLY_BOTTLENECKS_FREQUENCY_HOURS = 229
+NDefines.NAI.UPGRADE_DIVISION_RELUCTANCE = 13
+NDefines.NAI.DAYS_BETWEEN_CHECK_BEST_TEMPLATE = 13
+NDefines.NAI.DAYS_BETWEEN_CHECK_BEST_EQUIPMENT = 17
+NDefines.NAI.RESEARCH_DAYS_BETWEEN_WEIGHT_UPDATE = 11
+NDefines.NAI.EQUIPMENT_MARKET_UPDATE_FREQUENCY_DAYS = 19
+NDefines.NAI.AI_NAVAL_GOALS_UPDATE_FREQUENCY_DAYS = 13
+NDefines.NAI.AI_CONVOY_COUNT_CACHE_REBUILD_INTERVAL_HOURS = 43
+NDefines.NAI.CONVOY_RAIDING_TARGET_RECALC_DAYS = 23
+NDefines.NAI.AI_OBJECTIVE_DEFAULT_TARGET_RECALC_DAYS = 8
+NDefines.NAI.DAYS_BETWEEN_AIR_PRIORITIES_UPDATE = 7
+NDefines.NAI.RAIDS_CREATE_FREQUENCY_DAYS = 67
+NDefines.NRaids.MAX_STATE_TARGETS_TO_EVALUATE_PER_HOUR = 20
+
+NDefines_Graphics.NGraphics.MAPICON_GROUP_PASSES = 12
+NDefines_Graphics.NGraphics.GRADIENT_BORDERS_REFRESH_FREQ = 0.20
+NDefines.NRaids.MAX_TARGETS_TO_UPDATE_PER_FRAME = 40
+
+NDefines.NNavy.AI_MAX_TASKFORCES_PER_TRAINING_OBJECTIVE = 2
+NDefines.NAI.REPAIR_TASKFORCE_SIZE = 8
+NDefines.NAI.MAX_AIR_REGIONS_TO_CARE_ABOUT = 4
+NDefines.NAI.AI_AIR_MISSION_COVERAGE_TO_STAY_PUT = 0.43
+NDefines.NAI.AIR_SCORE_DISTANCE_IMPACT = 0.4
+";
+    // Expected output of the local template generator, in ordinal filename order.
+    internal static readonly string[] Templates = {
+        "ba33ab7ea853c6fc23f4b0cb614f3f64b67ab36ea4b5ec42adb1b3b8008ae31a", // ENG_fleet_templates.txt
+        "b308a2f9e537ec4a91237af8a0b5082e1d2dbb57b58ca159e159733d8d15ef6e", // ENG_taskforce_templates.txt
+        "1a9359ed75f698f337fa3863b183075806b1c0a45a41c64e04a291b2a3515f3f", // FRA_fleet_templates.txt
+        "c90a4963e31b9363bb34945d7945a89a083182e4841745521cfdf5e9cc1aa451", // FRA_taskforce_templates.txt
+        "29f86b14cd68b89fdc97a808ef77d04163504735347f77d64c392e184e54baab", // GER_fleet_templates.txt
+        "c45e5f65d109d9e61f82ca3455038867e280bc03bd632a5e5a490ba1a7ef49cd", // GER_taskforce_templates.txt
+        "6050202b201e203510976a82aac2243d442d1f0df5e8fa9b08c1937c491c8155", // ITA_fleet_templates.txt
+        "3c0d399918cdda2000989f8ea62048b6533b87889aab43d1d04e31c4d37c4aab", // ITA_taskforce_templates.txt
+        "3cc8f8daa521ba0709a5ac13ef9cdcaf2610399c5c0d391075272e48182bba69", // JAP_fleet_templates.txt
+        "d2f82c12b97457377a5c1f0fa696293c5acea004e0ef7172eeed253ee996751f", // JAP_taskforce_templates.txt
+        "e98ebce9f0b4f7953860384b196c4288803e90251e40b4c8846617c59a86d647", // SOV_fleet_templates.txt
+        "f768f789346fb163e26587cd9ab117aaf715cafdd75c52fd118df4a5c298b95b", // SOV_taskforce_templates.txt
+        "cf9ca78cbb93ab18f9af2c5183be20e5d03b8fc3a194fd067327b477550c6f31", // USA_fleet_templates.txt
+        "7d73375bd1ce8e98a8d635b79587f0ee4a27e9119936e7401608805b976f45dd", // USA_taskforce_templates.txt
+        "3f2f43782cd496f78e8d93d7a5e1ed7184a4b1be9db230e90931d2ef3345ca47", // generic_fleet_templates.txt
+        "10b079e2f32f8fd0f7fb4e7e51a8cefd842029c860f370d82f64115bc9b5932c", // generic_taskforce_templates.txt
+    };
+}

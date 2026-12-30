@@ -1,0 +1,6 @@
+*.exe
+*.pdb
+*.hoi4
+.vs/
+bin/
+obj/
