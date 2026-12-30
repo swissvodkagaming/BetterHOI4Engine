@@ -1,0 +1,32 @@
+name: Publish verified installer
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.428'
+      - name: Rebuild and compare with the locally tested installer
+        shell: pwsh
+        run: |
+          ./Build.ps1 -SdkVersion 8.0.428
+          $version = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path ./setup.exe).Path).Version.ToString(3)
+          if ($env:GITHUB_REF_NAME -cne "v$version") { throw 'Wrong version tag' }
+          $hash = (Get-FileHash ./setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((Get-Content ./SHA256SUMS -Raw).Trim() -cne "$hash  setup.exe") { throw 'Unexpected installer digest' }
+      - name: Publish installer and checksum
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME setup.exe SHA256SUMS --verify-tag --title "BetterHOI4Engine $env:GITHUB_REF_NAME" --notes-file RELEASE.md

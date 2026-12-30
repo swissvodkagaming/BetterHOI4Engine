@@ -6,7 +6,7 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("BetterHOI4Engine")]
 [assembly: AssemblyProduct("BetterHOI4Engine")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 [assembly: AssemblyDescription("Unofficial single-player performance patch installer for HOI4")]
 internal class Setup : Form {
     static readonly Color Ink=Color.FromArgb(19,38,51), Teal=Color.FromArgb(0,104,95);
@@ -34,7 +34,7 @@ internal class Setup : Form {
         StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.FixedDialog;
         MaximizeBox=false;ClientSize=new Size(656,520);
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
-        TextAt("  BETTERHOI4ENGINE    /    WINDOWS  x64                                         v1.0.0",0,0,656,42,10,true,Color.White)
+        TextAt("  BETTERHOI4ENGINE    /    WINDOWS  x64                                         v1.0.1",0,0,656,42,10,true,Color.White)
             .BackColor=Ink;
         ((Label)Controls[0]).TextAlign=ContentAlignment.MiddleCenter;
         TextAt("Speed 5 performance patch",30,59,580,44,19,true,Ink);

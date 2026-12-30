@@ -34,7 +34,12 @@ internal class Tests {
             }
             var ai=Fleet.Generate(test);
             Assert(ai.Count==19,"all optional mod files");
-            Assert(Engine.Hash(Engine.Prepare(test))==Data.Result,"tested build reconstructed");
+            var patched=Engine.Prepare(test);
+            Assert(patched.Length==Data.ResultLength && Engine.Hash(patched)==Data.Result,"tested build reconstructed");
+            File.WriteAllText(copy,"previous version");
+            Reject(()=>Engine.Install(test,null,null),"other engine version protected");
+            Assert(File.ReadAllText(copy)=="previous version"&&!File.Exists(app),"upgrade leaves existing files alone");
+            File.Delete(copy);
             File.WriteAllText(app,"mine");
             Reject(()=>Engine.Install(test,null,null),"existing launcher protected");
             Assert(!File.Exists(copy)&&File.ReadAllText(app)=="mine","partial install rolled back");

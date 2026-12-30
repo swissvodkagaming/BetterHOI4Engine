@@ -2,7 +2,9 @@
 
 An unofficial Windows performance patch for large single-player Hearts of Iron IV campaigns. It targets repeated ship checks at speed 5. It adds no unit caps and leaves graphics settings alone.
 
-**[Download setup.exe](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/download/v1.0.0/setup.exe)** · [Release notes](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/tag/v1.0.0)
+**[Download setup.exe](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest/download/setup.exe)** · [Latest release notes](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest) · [Checksum](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest/download/SHA256SUMS)
+
+**Upgrading from 1.0.0?** Close the game and Paradox Launcher. Disable the optional AI mod if enabled. Use [the 1.0.0 installer](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/download/v1.0.0/setup.exe) to remove that version first, then install the latest release. Setup leaves unrecognized files in place.
 
 ## Compatibility
 
@@ -29,6 +31,22 @@ The optional component generates fleet templates from your own game data and adj
 
 ## Test results and limits
 
+### 1.0.1 · Daily ship naming
+
+When many numbered ship names are already taken, the new lookup marks used numbers in a temporary bit set. It reuses that memory for further ranges as needed. The game still checks the final name. No names or counts are stored between calls.
+
+One five-day speed 5 stress test used an October 1941 campaign copy, accelerated dockyard output for both builds and disabled autosaves. Ship counts matched each day, rising from 49,987 to 50,164. The installer keeps normal production and autosave settings.
+
+| Measurement | 1.0.0 | 1.0.1 |
+| --- | ---: | ---: |
+| Median of the longest window response each day | 1,162 ms | 107 ms |
+| Window responses over 500 ms | 5 | 0 |
+| Mean seconds per game day | 2.84 | 1.88 |
+
+With normal production, the same campaign averaged 1.72 and 1.74 seconds per day over eight days. Other slowdowns remain. A separate June test included a 9.14-second day with 1.0.1. Window response measures interface stalls, not FPS. These short tests on one PC do not predict performance for every campaign.
+
+### 1.0.0 · Fleet scans
+
 Elapsed seconds per in-game day at speed 5 on one PC, with the same AI settings in each pair. Lower is faster. The baseline was the earlier optimized Wide build, not vanilla.
 
 | Campaign copy | Starting ships | Full days | Earlier build | Fleet scan build |
@@ -44,7 +62,7 @@ Use Steam Play for the original engine. Disable the optional mod in your playset
 
 ## Verify or build
 
-Compare `Get-FileHash .\setup.exe -Algorithm SHA256` with the published [SHA256SUMS](SHA256SUMS). A checksum identifies the file. It is not a publisher signature.
+Compare `Get-FileHash .\setup.exe -Algorithm SHA256` with the [checksum for the same release](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest/download/SHA256SUMS). A checksum identifies the file. It is not a publisher signature.
 
 The source builds offline on Windows with the .NET 8 SDK and the Windows .NET Framework 4.8 assemblies. From PowerShell in this directory run
 
@@ -57,5 +75,9 @@ The source builds offline on Windows with the .NET 8 SDK and the Windows .NET Fr
 Adjust the example folder to your installation. The tests use disposable copies in a new temporary folder. They exercise wrong builds, template generation, installation, rollback, a temporary shortcut and removal. They do not launch the game.
 
 `Data.cs` holds version-specific replacement bytes and expected hashes. `Engine.cs` handles compatibility, installation and launch. `Fleet.cs` generates optional templates. The setup makes no network calls.
+
+`native/names.asm` contains the numbered-name routine. Run `native\build.cmd` with Visual Studio 2022 Build Tools and the x64 C++ tools installed at the default location to test it against synthetic names. The installer uses the compiled routine embedded in `Data.cs`.
+
+For releases, build with `./Build.ps1 -SdkVersion 8.0.428`, run the local tests and update `SHA256SUMS` and `RELEASE.md`. A version tag such as `v1.0.1` triggers a Windows rebuild. Publication requires a matching assembly version and SHA-256 digest.
 
 Independent fan project. Not affiliated with or endorsed by Paradox Interactive. Do not distribute patched game executables.

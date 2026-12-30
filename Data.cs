@@ -2,8 +2,9 @@
 // Positions are decimal file offsets. All unchanged bytes come from the local Steam file.
 internal static class Data {
     internal const string Original = "d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe";
-    internal const string Result = "e0d756003571bf51474f2e3edf47ec14c1c47b86160f0fd15ef70acc61968301";
+    internal const string Result = "c466463e00a50e94040670f5be7b2316b6f9f588136217edefb2774654073812";
     internal const int Length = 56600184;
+    internal const int ResultLength = 56601088;
     internal static void Apply(byte[] data) {
         // Header count
         Set(data, 334, "07");
@@ -46,6 +47,28 @@ internal static class Data {
         Set(data, 16185019, "f7");
         Set(data, 16185022, "ca48");
         Set(data, 16185025, "d3");
+        // Numbered names. Three initial branches call the lookup before formatting.
+        // The original comparison verifies the chosen name and handles retries.
+        // Section metadata, Windows unwind entry, and per-call bit set routine.
+        Set(data, 11832137, "a6010000");
+        Set(data, 11832147, "9c010000");
+        Set(data, 11832157, "92010000");
+        Set(data, 11832563, "e808b7560389c3894424349090");
+        Set(data, 334, "0800");
+        Set(data, 408, "00600b04");
+        Set(data, 356, "00e67802");
+        Set(data, 872, "2e6c636e616d65734001000000500b040002000000a85f0300000000000000000000000020000060");
+        Set(data, 56600576, "488d542448488b8d300200004189d890565741544881ec000c0000458bc0418bc085c00f8ef90000004c6361");
+        Set(data, 56600620, "0c4983fc100f8ceb0000004c03e04981fcffffff7f0f87db0000004c2be049c1e4054c8b094d03e14c898c24");
+        Set(data, 56600664, "200c00004c8b5a104c8bd248837a180f76034c8b12488bfc33c0b980010000f348ab4c8b8c24200c0000498b");
+        Set(data, 56600708, "5110492bd34883ea024883fa097756498bf9498379180f7603498b3942803c1f20754242807c1f0130743a49");
+        Set(data, 56600752, "8bf2498bcb4885c9f3a6752d33c00fb64f0183e93083f909771f486bc00a4803c148ffc748ffca79e5492bc0");
+        Set(data, 56600796, "483d006000007305480fab04244983c1204d3bcc729033c9488b04cc48f7d04885c07516ffc181f980010000");
+        Set(data, 56600840, "72ea4181c000600000e957ffffff480fbcc0c1e10603c14103c04881c4000c0000415c5f5ec30000010b0500");
+        Set(data, 56600884, "0b01800104c0027001600000");
+        Set(data, 720, "8cd21900");
+        Set(data, 492, "8cd21900");
+        Set(data, 56133760, "10500b042e510b0430510b04");
     }
     static void Set(byte[] target, int pos, string hex) {
         for (int i=0; i<hex.Length; i+=2)

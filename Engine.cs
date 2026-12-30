@@ -72,6 +72,7 @@ internal static class Engine {
         if(new FileInfo(original).Length!=Data.Length)throw new InvalidDataException(error);
         byte[] bytes=File.ReadAllBytes(original);
         if(Hash(bytes)!=Data.Original)throw new InvalidDataException(error);
+        Array.Resize(ref bytes,Data.ResultLength);
         Data.Apply(bytes);
         if(Hash(bytes)!=Data.Result)throw new InvalidDataException("Engine verification failed. No files written.");
         return bytes;
@@ -123,8 +124,11 @@ internal static class Engine {
         var files=mod==null?null:Fleet.Generate(game);
         var created=new List<string>();
         string launcher=Path.Combine(game,Launcher);
+        string copy=Path.Combine(game,Copy);
+        if(File.Exists(copy) && !Matches(copy,Data.Result))
+            throw new IOException("A different engine copy is installed. For an upgrade, remove the previous version with its own setup.exe first. No files changed.");
         try {
-            Put(Path.Combine(game,Copy),bytes,created);
+            Put(copy,bytes,created);
             Put(launcher,File.ReadAllBytes(Self),created);
             if(files!=null)foreach(var f in files) {
                 SafeParents(mod,f.Key);
