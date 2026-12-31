@@ -4,7 +4,7 @@ An unofficial Windows performance patch for large single-player Hearts of Iron I
 
 **[Download setup.exe](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest/download/setup.exe)** · [Latest release notes](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest) · [Checksum](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest/download/SHA256SUMS)
 
-**Upgrading from 1.0.0?** Close the game and Paradox Launcher. Disable the optional AI mod if enabled. Use [the 1.0.0 installer](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/download/v1.0.0/setup.exe) to remove that version first, then install the latest release. Setup leaves unrecognized files in place.
+**Upgrading?** Close the game and Paradox Launcher. Disable the optional AI mod if enabled. Remove the installed version using its own installer ([1.0.1](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/download/v1.0.1/setup.exe) or [1.0.0](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/download/v1.0.0/setup.exe)), then install the latest release. Setup leaves unrecognized files in place.
 
 ## Compatibility
 
@@ -30,6 +30,25 @@ The patch checks ship IDs in groups of four, keeps position hints with a full ID
 The optional component generates fleet templates from your own game data and adjusts AI planning intervals, air assignments, convoy grouping and map refresh timing. Larger groups can cover fewer routes, AI decisions may take longer, and map overlays may refresh less often. It adds files under the game's Documents mod directory in `betterhoi4engine` plus `betterhoi4engine.mod`. It does not merge or disband existing units.
 
 ## Test results and limits
+
+### 1.0.2 · Naval battles and territory transfers
+
+The combat lookup compares the full ship ID before resolving the reference. It still checks the resolved object and keeps the original search order. The patch also shortens sorted modifier searches and checks 16 entries at once during long removal scans. On a hit, it keeps the game's swap order, including duplicate entries. Unit movement rules, production rates and troop limits are unchanged.
+
+Paired speed 5 runs used private copies of a 1944 campaign on one PC. Timing starts at the first daily marker. A pause here means the game window took at least 500 ms to respond to a no-op message.
+
+| Scenario | 1.0.1 elapsed | 1.0.2 elapsed | Pauses before → after |
+| --- | ---: | ---: | ---: |
+| Four days including a large naval battle | 27.37 s | 9.93 s | 28 → 0 |
+| Three days including a scripted 81-state annexation | 42.55 s | 6.87 s | 50 → 1 |
+| Eight days including a scripted AI war | 102.64 s | 12.45 s | 120 → 0 |
+| Eight days with no extra test events | 14.79 s | 13.73 s | 0 → 0 |
+
+Most of the gain came from naval combat. In the four-day run the busiest day fell from 22.72 to 4.29 seconds. The remaining three days took slightly longer. The annexation itself still caused a pause of 1.79 seconds, down from 1.87 seconds. All 81 states transferred in both runs. The eight-day test ended with 66,554 ships in both runs. It measured wartime simulation, not a peace conference.
+
+In a separate scripted peace conference, an end-of-conference effect transferred 14 states. The transfer portion took about 309 ms with 1.0.1 and 314 ms with 1.0.2. There was no measurable benefit for this case. This test excludes player negotiations.
+
+These are individual runs. AI choices and other unit totals can vary. The test scripts are excluded from the installer. Results do not establish a guaranteed frame rate, instant treaties, or smooth performance for decades.
 
 ### 1.0.1 · Daily ship naming
 
@@ -76,7 +95,7 @@ Adjust the example folder to your installation. The tests use disposable copies 
 
 `Data.cs` holds version-specific replacement bytes and expected hashes. `Engine.cs` handles compatibility, installation and launch. `Fleet.cs` generates optional templates. The setup makes no network calls.
 
-`native/names.asm` contains the numbered-name routine. Run `native\build.cmd` with Visual Studio 2022 Build Tools and the x64 C++ tools installed at the default location to test it against synthetic names. The installer uses the compiled routine embedded in `Data.cs`.
+`native/names.asm` and `native/erase.asm` contain the name and list removal routines. Run `native\build.cmd` and `native\erase_check.cmd` with Visual Studio 2022 Build Tools and the x64 C++ tools installed at the default location to test them on synthetic data. The installer uses the compiled routines embedded in `Data.cs`.
 
 For releases, build with `./Build.ps1 -SdkVersion 8.0.428`, run the local tests and update `SHA256SUMS` and `RELEASE.md`. A version tag such as `v1.0.1` triggers a Windows rebuild. Publication requires a matching assembly version and SHA-256 digest.
 

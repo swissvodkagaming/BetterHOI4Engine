@@ -36,6 +36,9 @@ internal class Tests {
             Assert(ai.Count==19,"all optional mod files");
             var patched=Engine.Prepare(test);
             Assert(patched.Length==Data.ResultLength && Engine.Hash(patched)==Data.Result,"tested build reconstructed");
+            Assert(Engine.Hash(patched)=="e51f52398eeaa93ca47aeed8cb8b919c46866b762f4aec5b2e315cc18e8b4254","matches the benchmarked 1.0.2 build");
+            var other=Engine.Prepare(test);
+            Assert(other.SequenceEqual(patched),"repeated setup produces identical output");
             File.WriteAllText(copy,"previous version");
             Reject(()=>Engine.Install(test,null,null),"other engine version protected");
             Assert(File.ReadAllText(copy)=="previous version"&&!File.Exists(app),"upgrade leaves existing files alone");

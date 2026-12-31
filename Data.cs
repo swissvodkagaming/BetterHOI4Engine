@@ -2,7 +2,7 @@
 // Positions are decimal file offsets. All unchanged bytes come from the local Steam file.
 internal static class Data {
     internal const string Original = "d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe";
-    internal const string Result = "c466463e00a50e94040670f5be7b2316b6f9f588136217edefb2774654073812";
+    internal const string Result = "e51f52398eeaa93ca47aeed8cb8b919c46866b762f4aec5b2e315cc18e8b4254";
     internal const int Length = 56600184;
     internal const int ResultLength = 56601088;
     internal static void Apply(byte[] data) {
@@ -69,6 +69,21 @@ internal static class Data {
         Set(data, 720, "8cd21900");
         Set(data, 492, "8cd21900");
         Set(data, 56133760, "10500b042e510b0430510b04");
+        // Check both ID fields before resolving a combat entry. Validate the resolved ID and retain list order.
+        Set(data, 30425956, "31db4889d54889ce395e147e2f4885d2742a488b7d08488b4608488b0cd8483979087510e883fc9bff4885c0");
+        Set(data, 30426000, "740648397808741fffc33b5e147cdb90");
+        // Search sorted modifier keys two steps per loop. Keep the original modifier evaluation.
+        Set(data, 5921983, "488bda4c63490c33ff488b314585c97e47498bc148c1e004443b4406f07739418bc1d1e8742d442bc848c1e0");
+        Set(data, 5922027, "044803c6443940f0480f42f0418bc1d1e87414442bc848c1e0044803c6443940f0480f42f0ebcc4439067407");
+        Set(data, 5922071, "e9890000009090");
+        // Extend the existing code section within its reserved file alignment.
+        Set(data, 880, "b7010000");
+        // Scan 16 list entries per full block and apply the original swap removal in order.
+        Set(data, 56600896, "33c0c4c1f96ec0c4e27d59c0448d4810443bca7742c4e27d290cc1c4e27d2954c120c4e27d295cc140c4e27d");
+        Set(data, 56600940, "2964c160c5f5ebcac5e5ebdcc5f5ebcbc4e27d17c97505418bc1ebc4c57dd7d1450fbcd241c1ea034103c23b");
+        Set(data, 56600984, "c273164c3904c17404ffc0eba7ffca4c8b14d14c8914c1eb9b8bc2c5f877c3");
+        // Call the removal routine and resume at the existing index repair.
+        Set(data, 13997537, "4989d8e857af350389c2eb38");
     }
     static void Set(byte[] target, int pos, string hex) {
         for (int i=0; i<hex.Length; i+=2)
