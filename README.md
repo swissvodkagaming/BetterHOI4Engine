@@ -4,7 +4,7 @@ An unofficial Windows performance patch for large single-player Hearts of Iron I
 
 **[Download setup.exe](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest/download/setup.exe)** · [Latest release notes](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest) · [Checksum](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest/download/SHA256SUMS)
 
-**Upgrading?** With automatic updates enabled, the 1.1.0 launcher checks for a new release on startup. For a manual upgrade, close the game and Paradox Launcher, run the new installer and choose **Install**. Setup recognizes matching public launcher and engine pairs from 1.0.0 through 1.1.0. It keeps temporary backups during replacement and refuses to overwrite unknown files.
+**Upgrading?** With automatic updates enabled, launchers from 1.1.0 onward check for a new release on startup. For a manual upgrade, close the game and Paradox Launcher, run the new installer and choose **Install**. Setup recognizes matching public launcher and engine pairs from 1.0.0 through 1.2.0. It keeps temporary backups during replacement and refuses to overwrite unknown files.
 
 ## Compatibility
 
@@ -38,6 +38,28 @@ The patch checks ship IDs in groups of four, keeps position hints with a full ID
 The optional component generates fleet templates from your own game data and adjusts AI planning intervals, air assignments, convoy grouping and map refresh timing. Larger groups can cover fewer routes, AI decisions may take longer, and map overlays may refresh less often. It adds files under the game's Documents mod directory in `betterhoi4engine` plus `betterhoi4engine.mod`. It does not merge or disband existing units.
 
 ## Test results and limits
+
+### 1.3.0 · Annexations and speed 5
+
+During a single annexation, the game walks a snapshot of the losing country's states. The patch keeps the list of countries needing a border refresh across this loop and processes it at the end. Each state still runs its own ownership, control and completion routines. The queue holds up to 16 different countries on the stack. Additional countries get immediate updates. Every province still registers its area changes. The game processes pending areas before the grouped border refresh. Full rebuild requests remain immediate. Individual scripted transfers retain the per-state boundary.
+
+Mods that inspect intermediate borders or area data during a transfer can see different results. Keep a separate manual save. Tests cover the outcomes below and cannot establish equivalence for every script or campaign.
+
+For ordinary simulation, the engine checks two equipment flags in one pass, reads ahead in ship lists, simplifies route comparisons and checks for completed jobs during a wait. The existing route priorities and tie breakers stay in place. No new limits apply to divisions, ships, fleets or planes. Production, movement rules, AI settings and graphics settings are unchanged by this update.
+
+Fresh launches loaded a copy of the same January 1944 campaign with 1,537 divisions, 66,542 ships and 53,547 planes. These are wall times on one PC, with the same AI mod and graphics settings, profiling off and autosaves disabled in the test profile.
+
+| Work at speed 5 | v1.2.0 | v1.3.0 |
+| --- | ---: | ---: |
+| Annex 571 states and transfer troops | 6.41 s and 5.26 s | 1.75 s and 1.85 s |
+| Annex 81 states and transfer troops | 1.52 s | 0.48 s |
+| Transfer 537 states individually in one scripted loop | 6.01 s | 2.23 s |
+| Award 14 states at conference end | 20 ms | 20 ms |
+| Simulate 16 ordinary days | 30.54 s and 23.26 s | 22.995 s and 26.25 s |
+
+In both large annexation tests the recipient ended with 652 states under its control and 29,474 ships, including 20,540 transferred ships. The scripted loop left the sender with 34 states and the recipient with 618. Control matched ownership immediately after the transfer and on the next seven daily checks. The award timer excludes occupation, negotiations and the rest of conference processing.
+
+The two ordinary-day runs overlapped the baseline range. Background CPU load varied substantially. These numbers do not establish a consistent improvement at speed 5. The longest observed window message response in each new 16-day run was 69 ms. The large annexation still stops play for over a second. These short simulation tests do not measure FPS, decades of play or million-ship campaigns.
 
 ### 1.2.0 · Territory transfers and annexations
 
@@ -148,8 +170,8 @@ Adjust the example folder to your installation. The tests use disposable copies 
 
 Run `native\scan_check.cmd` on an AVX2 PC for the front routines in `native/front.asm`. It compares 50,000 synthetic list and ordered-pair searches against reference results. This tests the routines in isolation. It cannot verify every game state or mod.
 
-Run `native\transfer_check.cmd` with Python 3 and the same Build Tools to assemble `fold.asm` and `scope.asm`. It resolves the marked references for the supported game build and compares both routines and the new stack unwind record with the installer data.
+Run `native\transfer_check.cmd` with Python 3 and the same Build Tools. It compares the assembled transfer routines and unwind record with the installer data, checks inline patch bytes and compares 250,000 route choices and 250,000 equipment queries with reference implementations.
 
-For releases, add the previous launcher and engine hashes to `Engine.KnownPair`, build with the pinned SDK, sign the version and installer digest in `update.txt` using the project key, run the tests and update `SHA256SUMS` and `RELEASE.md`. A version tag such as `v1.2.0` triggers a Windows rebuild. Publication requires a matching assembly version, SHA-256 digest and project signature.
+For releases, add the previous launcher and engine hashes to `Engine.KnownPair`, build with the pinned SDK, sign the version and installer digest in `update.txt` using the project key, run the tests and update `SHA256SUMS` and `RELEASE.md`. A version tag such as `v1.3.0` triggers a Windows rebuild. Publication requires a matching assembly version, SHA-256 digest and project signature.
 
 Independent fan project. Not affiliated with or endorsed by Paradox Interactive. Do not distribute patched game executables.

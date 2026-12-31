@@ -23,9 +23,17 @@ internal class Tests {
         Assert(Branch(data,0x30d68f,0x40b5374)&&Branch(data,0x30d6ca,0x40b53db)
             &&Branch(data,0x40b53d4,0xf71b00,true)&&Branch(data,0x40b53e2,0xf771b0,true)
             &&Branch(data,0x40b53ee,0x57dc90,true),"outer bundle and scope cleanup");
-        Assert(Branch(data,0x71de92,0x40b5286)&&Branch(data,0x71df92,0x40b531a)
+        Assert(Branch(data,0x71de92,0x40b546a)&&Branch(data,0x71df92,0x40b5483)
+            &&Branch(data,0x40b548b,0xa2dbd0,true)&&Branch(data,0x40b5490,0x40b531a,true)
             &&Branch(data,0xa2c484,0x40b531a)&&Branch(data,0x40b535f,0xa2dbd0,true),
             "both loops flush and annexation continues");
+        Assert(Branch(data,0xef72ef,0x40b5400)&&Branch(data,0x40b531e,0x40b5437)
+            &&Branch(data,0x40b542e,0xd5ec90,true)&&Branch(data,0x40b5447,0xd5ec90,true),
+            "immediate and grouped area updates both reach the native routine");
+        Assert(Branch(data,0xdd8820,0x40b544d)
+            &&BitConverter.ToInt64(data,0xc953cc-0xc00)==0x2000400000L,"read ahead and combined equipment mask");
+        Assert(BitConverter.ToUInt16(data,0x2561db3-0xc00)==0x0874
+            &&BitConverter.ToUInt16(data,0x2561db7-0xc00)==0xf475,"wait loop returns to native status check");
         Assert(Branch(data,0xef6ede,0x40b52cd)&&Branch(data,0x40b5311,0x754680,true)
             &&Branch(data,0x40b533d,0x754680),"synchronous fallback and delayed border refresh");
         int entry=56133772;
