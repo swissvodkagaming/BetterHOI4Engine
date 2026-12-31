@@ -24,7 +24,7 @@ internal static class Engine {
         using(var h=SHA256.Create())
         using(var stream=File.OpenRead(f))return BitConverter.ToString(h.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
     }
-    static void Regular(string f) {
+    internal static void Regular(string f) {
         if((File.GetAttributes(f)&FileAttributes.ReparsePoint)!=0)
             throw new IOException("Linked file or directory. Left unchanged: "+f);
     }
@@ -86,7 +86,7 @@ internal static class Engine {
             if(Directory.Exists(part))Regular(part);
         }
     }
-    static bool Matches(string f,string hash) {
+    internal static bool Matches(string f,string hash) {
         if(!File.Exists(f))return false;
         Regular(f);
         return Digest(f)==hash;
@@ -119,15 +119,37 @@ internal static class Engine {
         link.Save();
         return true;
     }
+    // Public setup and engine digests from previously tested releases.
+    internal static bool KnownPair(string game) {
+        string app=Path.Combine(game,Launcher),copy=Path.Combine(game,Copy);
+        if(!File.Exists(app)||!File.Exists(copy))return false;
+        Regular(app);Regular(copy);
+        switch(Digest(app)){
+            case "27ac89d6003bbb39ff6c09c670ea8451386ca901524308649c4b90e027401348":
+                return Matches(copy,"e0d756003571bf51474f2e3edf47ec14c1c47b86160f0fd15ef70acc61968301");
+            case "f116454681833d3fc636a3a1f985ce7a320c1b5b78f21d928b7f41bccf2988a1":
+                return Matches(copy,"c466463e00a50e94040670f5be7b2316b6f9f588136217edefb2774654073812");
+            case "95e13e4539241946fa93fde40f213d800f0ac4cd04107cd60458435cc7234567":
+                return Matches(copy,"e51f52398eeaa93ca47aeed8cb8b919c46866b762f4aec5b2e315cc18e8b4254");
+            default:return false;
+        }
+    }
     internal static void Install(string game,string mod,string shortcut) {
         byte[] bytes=Prepare(game);
         var files=mod==null?null:Fleet.Generate(game);
         var created=new List<string>();
         string launcher=Path.Combine(game,Launcher);
         string copy=Path.Combine(game,Copy);
-        if(File.Exists(copy) && !Matches(copy,Data.Result))
-            throw new IOException("A different engine copy is installed. For an upgrade, remove the previous version with its own setup.exe first. No files changed.");
+        bool upgrade=KnownPair(game);
+        string suffix=".backup-"+Guid.NewGuid().ToString("N");
+        var saved=new List<string>();
         try {
+            if(upgrade){
+                foreach(var path in new[]{copy,launcher}){
+                    File.Move(path,path+suffix);
+                    saved.Add(path);
+                }
+            }
             Put(copy,bytes,created);
             Put(launcher,File.ReadAllBytes(Self),created);
             if(files!=null)foreach(var f in files) {
@@ -137,14 +159,17 @@ internal static class Engine {
             if(shortcut!=null)Shortcut(shortcut,launcher,true);
         } catch {
             foreach(var f in created.AsEnumerable().Reverse())try{File.Delete(f);}catch(IOException){}catch(UnauthorizedAccessException){}
+            foreach(var f in saved.AsEnumerable().Reverse())if(!File.Exists(f))File.Move(f+suffix,f);
             throw;
         }
+        foreach(var f in saved)try{File.Delete(f+suffix);}catch(IOException){}catch(UnauthorizedAccessException){}
     }
     internal static int Remove(string game,string mod,string shortcut) {
         Folder(game);
         var own=new Dictionary<string,string>();
         var launcher=Path.Combine(game,Launcher);
         own[launcher]=Digest(Self); own[Path.Combine(game,Copy)]=Data.Result;
+        own[Path.Combine(game,Update.Marker)]=Hash(Update.Disabled);
         if(mod!=null)foreach(var f in Fleet.Expected()) {
             SafeParents(mod,f.Key); own[Path.Combine(mod,f.Key)]=f.Value;
         }

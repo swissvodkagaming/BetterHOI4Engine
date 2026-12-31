@@ -2,9 +2,9 @@
 // Positions are decimal file offsets. All unchanged bytes come from the local Steam file.
 internal static class Data {
     internal const string Original = "d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe";
-    internal const string Result = "e51f52398eeaa93ca47aeed8cb8b919c46866b762f4aec5b2e315cc18e8b4254";
+    internal const string Result = "67171369b5bff720ea2a63e48744337b96891a757606690fc451364febe596c2";
     internal const int Length = 56600184;
-    internal const int ResultLength = 56601088;
+    internal const int ResultLength = 56601600;
     internal static void Apply(byte[] data) {
         // Header count
         Set(data, 334, "07");
@@ -84,6 +84,23 @@ internal static class Data {
         Set(data, 56600984, "c273164c3904c17404ffc0eba7ffca4c8b14d14c8914c1eb9b8bc2c5f877c3");
         // Call the removal routine and resume at the existing index repair.
         Set(data, 13997537, "4989d8e857af350389c2eb38");
+        // AVX2 membership checks for front lists and ordered province pairs.
+        Set(data, 357, "e8");
+        Set(data, 880, "8602");
+        Set(data, 889, "04");
+        Set(data, 16217392, "e882d0130385c00f8547ff");
+        Set(data, 16217404, "ff9090909090");
+        Set(data, 16222664, "4489d9e844bc130385c00f850601");
+        Set(data, 16222679, "0090909090909090909090");
+        Set(data, 16222736, "89d1e8fdbb130385c0");
+        Set(data, 16222746, "85");
+        Set(data, 16222751, "90909090909090909090");
+        Set(data, 56601015, "33c04883fd087237c4e1f96ec3c4e27d59c0488d4df8c4c27d290cc6c4c27d2954c620c5f5ebcac4e27d17c9");
+        Set(data, 56601059, "75224883c008483bc176dfc5f877483bc5740e49391cc6740e48ffc0483bc572f233c0c3c5f877b801");
+        Set(data, 56601103, "c3cccccccc83f904724ec4e1f96ec5c4e3f922c301c4e37d38c001c4e27d2908c4e27d295020c4e37d05d905");
+        Set(data, 56601147, "c4e37d05e205c5f5dbcbc5eddbd4c5f5ebcac4e27d17c975294883c04083e90483f90473cac5f87785c97413");
+        Set(data, 56601191, "483928750648395808740e4883c010ffc975ed33c0c3c5f877b801");
+        Set(data, 56601221, "c3");
     }
     static void Set(byte[] target, int pos, string hex) {
         for (int i=0; i<hex.Length; i+=2)

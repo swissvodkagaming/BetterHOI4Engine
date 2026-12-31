@@ -10,7 +10,7 @@ $parts=$sdk -split ' \['
 $csc=Join-Path $parts[1].TrimEnd(']') "$($parts[0])\Roslyn\bincore\csc.dll"
 $refs='mscorlib','System','System.Core','System.Windows.Forms','System.Drawing','Microsoft.CSharp' | ForEach-Object {"/reference:$fx\$_.dll"}
 $flags=@('/nologo','/noconfig','/nostdlib+','/deterministic+','/debug-','/optimize+','/platform:x64','/langversion:7.3','/warnaserror+','/utf8output')
-$files='Data.cs','Engine.cs','Fleet.cs','Cores.cs'
+$files='Data.cs','Engine.cs','Fleet.cs','Cores.cs','Update.cs'
 if($Tests) {
     & dotnet $csc @flags @refs /target:exe /out:Tests.exe @files Tests.cs
 } else {

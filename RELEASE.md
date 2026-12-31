@@ -1,15 +1,15 @@
-## Large naval battles at speed 5
+## Front lists and automatic GitHub updates
 
-Download **setup.exe** below. Requires the exact Steam build of Hearts of Iron IV **1.20.2.1 (0f3f)**, Windows x64, .NET Framework 4.8 and AVX2. This experimental single-player installer and modified game copy are unsigned. Keep security protections enabled. The download includes no game executable or saves.
+Close HOI4 and the Paradox Launcher. Download [setup.exe](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/download/v1.1.0/setup.exe), choose **Check build**, then **Install**. Matching public 1.0.x installations upgrade in place. Use a duplicate manual save for testing.
 
-**Upgrading** — Close HOI4 and the Paradox Launcher. Disable the optional AI mod if enabled. Remove the previous version with its own installer ([1.0.1](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/download/v1.0.1/setup.exe) or [1.0.0](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/download/v1.0.0/setup.exe)).
+Automatic updates are enabled by default. The BetterHOI4Engine launcher checks GitHub before play. It verifies the project signature on `update.txt`, the installer checksum and the version before running a newer installer. To opt out, uncheck automatic updates during installation. Steam Play opens the original game.
 
-1. Run setup, choose **Check build**, then **Install**. AI changes are optional.
-2. Start Steam and open the **BetterHOI4Engine** shortcut. Use a duplicate manual save.
-3. Keep setup for removal. Use Steam Play for the original engine.
+This build uses AVX2 to check front lists and ordered province pairs in groups when territory changes hands. There are no new unit limits or changes to production, movement rules or graphics settings. The AI component stays optional.
 
-This version reduces repeated lookups in large naval battles, speeds up sorted modifier searches and checks blocks of entries during territory transfer cleanup. It keeps unit counts uncapped and leaves movement rules and graphics settings alone.
+In a January 1944 campaign with 66,542 ships, eight days at speed 5 took **12.74 s**. The two v1.0.2 runs took 40.40 s and 14.68 s. An 81-state annexation took **2.48 s** and a scripted 14-state peace award took **264 ms**. Both were within the earlier version's range.
 
-In one paired speed 5 test on a 1944 campaign, a day with heavy naval combat fell from 22.72 to 4.29 seconds. The longest measured interface pause during the four-day run fell from 770 to 153 ms. Ordinary days can still be slower. An 81-state annexation still paused for about 1.8 seconds.
+**Large transfers can still freeze the interface.** Moving 537 states one by one took 95.20 s, compared with 83.08 s and 89.20 s on v1.0.2. CPU load and AI behavior varied. These short tests cannot guarantee faster play, instant treaties or stutter-free campaigns.
 
-See the [test results and limitations](https://github.com/swissvodkagaming/BetterHOI4Engine/tree/v1.0.2#test-results-and-limits). Compare the SHA-256 of setup.exe with the attached SHA256SUMS.
+Experimental Windows x64 single-player release. Requires Steam HOI4 **1.20.2.1 (0f3f)**, .NET Framework 4.8 and AVX2. The installer and modified game copy do not carry a valid Windows publisher signature. Keep security protections enabled. Compare setup.exe with the attached SHA256SUMS. No game executable, save or profile is included.
+
+See [test details and limitations](https://github.com/swissvodkagaming/BetterHOI4Engine/tree/v1.1.0#test-results-and-limits).
