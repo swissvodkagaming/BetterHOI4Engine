@@ -4,7 +4,7 @@ An unofficial Windows performance patch for large single-player Hearts of Iron I
 
 **[Download setup.exe](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest/download/setup.exe)** · [Latest release notes](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest) · [Checksum](https://github.com/swissvodkagaming/BetterHOI4Engine/releases/latest/download/SHA256SUMS)
 
-**Upgrading from 1.0.x?** Close the game and Paradox Launcher. Run the new installer once and choose **Install**. Setup recognizes matching public launcher and engine pairs from 1.0.0 through 1.0.2. It keeps temporary backups during replacement and refuses to overwrite unknown files.
+**Upgrading?** With automatic updates enabled, the 1.1.0 launcher checks for a new release on startup. For a manual upgrade, close the game and Paradox Launcher, run the new installer and choose **Install**. Setup recognizes matching public launcher and engine pairs from 1.0.0 through 1.1.0. It keeps temporary backups during replacement and refuses to overwrite unknown files.
 
 ## Compatibility
 
@@ -38,6 +38,26 @@ The patch checks ship IDs in groups of four, keeps position hints with a full ID
 The optional component generates fleet templates from your own game data and adjusts AI planning intervals, air assignments, convoy grouping and map refresh timing. Larger groups can cover fewer routes, AI decisions may take longer, and map overlays may refresh less often. It adds files under the game's Documents mod directory in `betterhoi4engine` plus `betterhoi4engine.mod`. It does not merge or disband existing units.
 
 ## Test results and limits
+
+### 1.2.0 · Territory transfers and annexations
+
+HOI4 could rebuild fronts for each province in a scripted transfer. The patch uses the game's existing routine for grouping updates. It also collects repeated requests to refresh the same country's borders within a single state. After 16 distinct countries, additional requests run immediately. Every country still gets processed. Province ownership, control and troop transfers use the existing game routines.
+
+An owned-state loop can share a front update when its sole action is a supported transfer or controller change. Mixed scripts keep the usual timing between states. Grouping changes when front and border data becomes visible during the operation. Scripts that inspect intermediate results may behave differently.
+
+Tests used fresh launches of a January 1944 campaign copy at speed 5 with 1,537 divisions, 66,542 ships and 53,547 planes. Autosaves were off only in the test profile.
+
+| Timed work | 1.1.0 | 1.2.0 |
+| --- | ---: | ---: |
+| Move 537 states individually in one scripted loop | 79.65 s | 5.03 s |
+| Annex a country with 571 states and transfer its troops | 7.97 s | 5.38 s |
+| Annex 81 states and transfer troops | 1.91 s | 1.26 s |
+| Transfer 14 states at conference end | 218 ms | 20 ms |
+| Eight ordinary days | 12.16 s | 11.80 s |
+
+The 537-state loop left the sender with 34 states and the recipient with 618. A repeat took 5.37 s. The recipient controlled all 618 owned states immediately afterward. The single 571-state annexation left the winner with 652 states. The smaller annexation and the scripted peace event ran back to back. The 14-state timer covered the award at conference end. It excludes occupation, negotiations and other conference processing.
+
+The first eight days of a 32-day run were compared with a separate eight-day baseline. The full run took 47.16 seconds. The longest response to a no-op window message was 111 ms. These times measure the simulation and window responsiveness, not FPS. The older bulk and small-event runs also collected profiling samples. Machine load, timing resolution and AI decisions can affect the numbers. Multi-second pauses remain. No multi-decade or million-ship test was performed.
 
 ### 1.1.0 · Front lists and automatic updates
 
@@ -128,6 +148,8 @@ Adjust the example folder to your installation. The tests use disposable copies 
 
 Run `native\scan_check.cmd` on an AVX2 PC for the front routines in `native/front.asm`. It compares 50,000 synthetic list and ordered-pair searches against reference results. This tests the routines in isolation. It cannot verify every game state or mod.
 
-For releases, add the previous launcher and engine hashes to `Engine.KnownPair`, build with the pinned SDK, sign the version and installer digest in `update.txt` using the project key, run the tests and update `SHA256SUMS` and `RELEASE.md`. A version tag such as `v1.1.0` triggers a Windows rebuild. Publication requires a matching assembly version, SHA-256 digest and project signature.
+Run `native\transfer_check.cmd` with Python 3 and the same Build Tools to assemble `fold.asm` and `scope.asm`. It resolves the marked references for the supported game build and compares both routines and the new stack unwind record with the installer data.
+
+For releases, add the previous launcher and engine hashes to `Engine.KnownPair`, build with the pinned SDK, sign the version and installer digest in `update.txt` using the project key, run the tests and update `SHA256SUMS` and `RELEASE.md`. A version tag such as `v1.2.0` triggers a Windows rebuild. Publication requires a matching assembly version, SHA-256 digest and project signature.
 
 Independent fan project. Not affiliated with or endorsed by Paradox Interactive. Do not distribute patched game executables.

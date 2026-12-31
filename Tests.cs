@@ -12,6 +12,27 @@ internal class Tests {
         catch(InvalidDataException){Console.WriteLine("PASS "+name);return;}
         throw new Exception(name);
     }
+    // Check relative branches independently of the whole-file digest.
+    static bool Branch(byte[] data,int address,int target,bool tail=false){
+        int offset=address<0x4000000?address-0xc00:address-0x40b5000+56600576;
+        return data[offset]==(tail?0xe9:0xe8)&&address+5+BitConverter.ToInt32(data,offset+1)==target;
+    }
+    static void TestTransfers(byte[] data){
+        Assert(Branch(data,0xa2c46d,0xf71b00)&&Branch(data,0xa2c489,0xf771b0)
+            &&Branch(data,0xa2c477,0xef6970),"state bundle still calls the province update");
+        Assert(Branch(data,0x30d68f,0x40b5374)&&Branch(data,0x30d6ca,0x40b53db)
+            &&Branch(data,0x40b53d4,0xf71b00,true)&&Branch(data,0x40b53e2,0xf771b0,true)
+            &&Branch(data,0x40b53ee,0x57dc90,true),"outer bundle and scope cleanup");
+        Assert(Branch(data,0x71de92,0x40b5286)&&Branch(data,0x71df92,0x40b531a)
+            &&Branch(data,0xa2c484,0x40b531a)&&Branch(data,0x40b535f,0xa2dbd0,true),
+            "both loops flush and annexation continues");
+        Assert(Branch(data,0xef6ede,0x40b52cd)&&Branch(data,0x40b5311,0x754680,true)
+            &&Branch(data,0x40b533d,0x754680),"synchronous fallback and delayed border refresh");
+        int entry=56133772;
+        Assert(BitConverter.ToInt32(data,entry)==0x40b531a&&BitConverter.ToInt32(data,entry+4)==0x40b5369
+            &&BitConverter.ToInt32(data,entry+8)==0x40b536c
+            &&BitConverter.ToInt64(data,56600576+0x36c)==0x620400010401L,"x64 unwind metadata");
+    }
     static void TestUpdate(string test){
         var folder=Path.GetDirectoryName(Engine.Self);
         var signed=File.ReadAllBytes(Path.Combine(folder,"update.txt"));
@@ -68,6 +89,7 @@ internal class Tests {
             Assert(ai.Count==19,"all optional mod files");
             var patched=Engine.Prepare(test);
             Assert(patched.Length==Data.ResultLength && Engine.Hash(patched)==Data.Result,"tested build reconstructed");
+            TestTransfers(patched);
             TestUpdate(test);
             var other=Engine.Prepare(test);
             Assert(other.SequenceEqual(patched),"repeated setup produces identical output");

@@ -2,7 +2,7 @@
 // Positions are decimal file offsets. All unchanged bytes come from the local Steam file.
 internal static class Data {
     internal const string Original = "d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe";
-    internal const string Result = "67171369b5bff720ea2a63e48744337b96891a757606690fc451364febe596c2";
+    internal const string Result = "6f335683160ac0cb299cc42069741acb4c5bdd9d3c691627c08373caff6a2f04";
     internal const int Length = 56600184;
     internal const int ResultLength = 56601600;
     internal static void Apply(byte[] data) {
@@ -101,6 +101,36 @@ internal static class Data {
         Set(data, 56601147, "c4e37d05e205c5f5dbcbc5eddbd4c5f5ebcac4e27d17c975294883c04083e90483f90473cac5f87785c97413");
         Set(data, 56601191, "483928750648395808740e4883c010ffc975ed33c0c3c5f877b801");
         Set(data, 56601221, "c3");
+        // Batch state changes and refresh each affected country before the next state.
+        // The new nested call has a corresponding x64 unwind entry.
+        Set(data, 492, "98");
+        Set(data, 720, "98");
+        Set(data, 880, "f303");
+        Set(data, 3197583, "e8e07cda03483bde743190909090909090");
+        Set(data, 3197642, "e80c7dda03");
+        Set(data, 3197648, "157dda03");
+        Set(data, 7459474, "e8ef7399039090");
+        Set(data, 7459731, "83739903");
+        Set(data, 10664038, "e82f8e68037e26e88e565400e83b8e6803e8f4a44c0048ffc6483bf37ceee8918e6803e822ad540090909090");
+        Set(data, 10664082, "90");
+        Set(data, 15688415, "eae31b03");
+        Set(data, 56133772, "1a530b0469530b046c530b04");
+        Set(data, 56601222, "4c8b2cdf4533e44c89a424a801");
+        Set(data, 56601237, "c3cccccccc48c78424a801");
+        Set(data, 56601254, "48635f244885dbc3cccccccc488b4f18450fb6cd4533c0488d952802");
+        Set(data, 56601284, "488b0cf1c3cccccccc4c8d159d8c66fc4c39555f740d4c8d159b7197fc4c39555f752a4c8d950702");
+        Set(data, 56601326, "4d8b0a33c0493bc1730b49394cc2087411ffc0ebf083f810730949894cc20849ff02c3e96af369fccccccccc");
+        Set(data, 56601370, "4883ec3848894c242033c0483b8424e001");
+        Set(data, 56601389, "7319488b8cc4e801");
+        Set(data, 56601399, "ffc089442428e83ef369fc8b442428ebdd4c8d15488c66fc4c39542438750e488b4c24204883c438e96c8897");
+        Set(data, 56601443, "fc4883c438c3");
+        Set(data, 56601452, "010401");
+        Set(data, 56601456, "0462");
+        Set(data, 56601460, "c6442430");
+        Set(data, 56601465, "4c8d15e81c74fe4c39177554837f1401754e488b4708488b");
+        Set(data, 56601490, "4c8d15af3a72fe4c391074314c8d15939498fe4c3910752f837814017529488b4008488b");
+        Set(data, 56601527, "4c8d152ad173fe4c3910740c4c8d1526d373fe4c3910750ac644243001e927c7ebfcc3cc807c2430");
+        Set(data, 56601568, "7405e9c91decfcc3cc488d4c2438e99d884cfc");
     }
     static void Set(byte[] target, int pos, string hex) {
         for (int i=0; i<hex.Length; i+=2)
